@@ -46,6 +46,7 @@ Once the model is loaded, call the evaluation function directly:
 ```python
 evaluate_anomaly_eomt(
     model=model,
+    data=data,  # data module returned by load_model_and_data()
     images_dir='/path/to/dataset/images',
     gt_dir='/path/to/dataset/labels_masks',
     device='cuda:0'

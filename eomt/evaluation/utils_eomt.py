@@ -81,8 +81,13 @@ def load_model_and_data(config, data_path,ckpt_path, device):
     
     # LOAD WEIGHTS
     ckpt = torch.load(ckpt_path, map_location=f"cuda:{device}", weights_only=False)
-    state_dict = ckpt
-    model.load_state_dict(state_dict, strict=False)
+    # Lightning checkpoints (.ckpt) wrap the weights in a "state_dict" entry;
+    # plain .bin/.pth files are already a state dict.
+    state_dict = ckpt["state_dict"] if "state_dict" in ckpt else ckpt
+    incompatible = model.load_state_dict(state_dict, strict=False)
+    if len(incompatible.missing_keys) > 0:
+        print(f"Warning: {len(incompatible.missing_keys)} keys missing from the checkpoint, "
+              f"e.g. {incompatible.missing_keys[:3]}")
 
     print(f"Model and data loaded successfully from {ckpt_path}")
 
